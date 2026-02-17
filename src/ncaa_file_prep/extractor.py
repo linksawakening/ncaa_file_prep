@@ -50,7 +50,8 @@ class DataExtractor:
         seasons: Optional[List[int]] = None,
         include_conf_tourney: bool = True,
         gender: str = "men",
-        source: str = "cbbd"
+        source: str = "cbbd",
+        include_game_type: bool = False
     ) -> pd.DataFrame:
         """Get regular season games in Kaggle format.
         
@@ -59,6 +60,7 @@ class DataExtractor:
             include_conf_tourney: If True, includes conference tournament games
             gender: 'men' or 'women'
             source: Data source identifier
+            include_game_type: If True, includes game_type column in output
             
         Returns:
             DataFrame in Kaggle format
@@ -78,7 +80,11 @@ class DataExtractor:
             return pd.DataFrame()
         
         # Convert to Kaggle format
-        result = self.formatter.convert_team_to_winner_loser(df)
+        result = self.formatter.convert_team_to_winner_loser(
+            df,
+            include_game_type=include_game_type,
+            gender=gender
+        )
         
         logger.info(f"Extracted {len(result)} regular season games")
         return result

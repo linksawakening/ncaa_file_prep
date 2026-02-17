@@ -85,13 +85,17 @@ class KaggleFormatter:
     def convert_team_to_winner_loser(
         self, 
         df: pd.DataFrame,
-        include_possessions: bool = True
+        include_possessions: bool = True,
+        include_game_type: bool = False,
+        gender: str = None
     ) -> pd.DataFrame:
         """Convert team-perspective data to winner-loser format.
         
         Args:
             df: DataFrame with team-perspective data from database
             include_possessions: Whether to include possession columns
+            include_game_type: Whether to include game_type column
+            gender: Gender identifier ('men' or 'women') to add as column
             
         Returns:
             DataFrame in Kaggle format (winner-loser perspective)
@@ -137,7 +141,7 @@ class KaggleFormatter:
             else:
                 winner, loser = row2, row1
             
-            result = self._create_result_row(winner, loser)
+            result = self._create_result_row(winner, loser, include_game_type, gender)
             results.append(result)
         
         result_df = pd.DataFrame(results)
@@ -153,13 +157,17 @@ class KaggleFormatter:
     def _create_result_row(
         self, 
         winner: pd.Series, 
-        loser: pd.Series
+        loser: pd.Series,
+        include_game_type: bool = False,
+        gender: str = None
     ) -> dict:
         """Create a single result row from winner/loser data.
         
         Args:
             winner: Series with winner team data
             loser: Series with loser team data
+            include_game_type: Whether to include game_type column
+            gender: Gender identifier ('men' or 'women') to add as column
             
         Returns:
             Dictionary with result row
@@ -206,6 +214,14 @@ class KaggleFormatter:
             result["LPossessions"] = safe_int(loser.get("team_possessions"))
             result["WPace"] = safe_int(winner.get("pace"))
             result["LPace"] = safe_int(loser.get("pace"))
+        
+        # Add game type if requested
+        if include_game_type:
+            result["GameType"] = winner.get("game_type", "regular")
+        
+        # Add gender if provided
+        if gender:
+            result["Gender"] = gender
         
         return result
     
